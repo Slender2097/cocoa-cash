@@ -1,10 +1,5 @@
 // src/pages/privacy.tsx
 
-// Fill these in before this page goes live. They are shown on the page as written.
-const OPERATOR = "[legal name of entity]";
-const ADDRESS = "[address]";
-const CONTACT = "[privacy@cocoa.cash]";
-
 export default function Privacy() {
   return (
     <div className="min-h-screen bg-[#14251f] text-[#e8fff7] py-12 px-6">
@@ -16,7 +11,7 @@ export default function Privacy() {
           <p>Cocoa Cash is a non-custodial wallet that runs in your browser. Your recovery phrase, ecash, and wallet history stay on your device and are never sent to us. This policy covers the small amount of data processed when your browser loads the site.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">Who We Are</h2>
-          <p>Cocoa Cash is operated by {OPERATOR}, {ADDRESS}, Costa Rica. Contact: {CONTACT}</p>
+          <p>Cocoa Cash is run by the operators of cocoa.cash, who are based in Costa Rica and are responsible for the personal data described in this policy. You can reach them at <a href="mailto:jose@cocoa.cash" className="text-[#4ff4c6] underline">jose@cocoa.cash</a>.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">What Stays on Your Device</h2>
           <p>Your recovery phrase, ecash, mint list, and history are stored in your browser’s localStorage on your device. They are never sent to us, and we have no copy of them. The QR scanner uses your camera only on your device; images are not uploaded or stored. Because we have no copy, clearing site data or losing your device deletes the wallet. The 12-word phrase restores sats you receive after the November 2026 update. Sats you already held still need a token backup from the Seed vault.</p>
@@ -55,7 +50,7 @@ export default function Privacy() {
           <p>We will post any changes on this page with a new date.</p>
 
           <p className="text-xs text-[#e8fff7]/50 mt-12">
-            Questions or concerns? Contact us at <a href={`mailto:${CONTACT}`} className="text-[#4ff4c6] underline">{CONTACT}</a>
+            Questions or concerns? Contact us at <a href="mailto:jose@cocoa.cash" className="text-[#4ff4c6] underline">jose@cocoa.cash</a>
           </p>
 
           <p className="text-xs text-[#e8fff7]/50">Cocoa Cash • Global</p>
