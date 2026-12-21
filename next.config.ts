@@ -8,8 +8,8 @@ const dev = process.env.NODE_ENV !== "production";
 const csp = (frameAncestors: string) =>
   [
     "default-src 'self'",
-    // next dev needs eval (fast refresh) and loads the analytics debug script from Vercel's CDN
-    `script-src 'self'${dev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+    // next dev needs eval (fast refresh)
+    `script-src 'self'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'", // styled-jsx, next/image and the QR scanner set inline styles
     "img-src 'self' data: blob:",
     "font-src 'self'",

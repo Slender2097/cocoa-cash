@@ -1,28 +1,30 @@
 // src/pages/terms.tsx
+import Link from "next/link";
 
 export default function Terms() {
   return (
     <div className="min-h-screen bg-[#14251f] text-[#e8fff7] py-12 px-6">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-4xl font-bold mb-2">Terms of Service</h1>
-        <p className="text-[#4ff4c6] mb-10">Last Updated: November 12, 2026</p>
+        <p className="text-[#4ff4c6] mb-10">Last Updated: December 21, 2026</p>
 
         <div className="prose prose-invert max-w-none text-[#e8fff7]/90 leading-relaxed text-sm space-y-8">
           <p><strong>IMPORTANT NOTICE:</strong> THESE TERMS OF SERVICE INCLUDE A MEDIATION-FIRST CLAUSE REQUIRING MEDIATION BEFORE ARBITRATION OR LITIGATION. PLEASE READ THESE TERMS CAREFULLY. IF YOU DO NOT AGREE, DO NOT USE COCOA CASH.</p>
 
           <p>ALL REFERENCES TO LAW, REGULATION, AND JURISDICTION IN THESE TERMS REFER TO THE LAWS AND REGULATIONS OF THE USER’S JURISDICTION. USERS ARE RESPONSIBLE FOR DETERMINING THE LEGALITY AND REGULATORY COMPLIANCE OF THEIR ACTIVITIES.</p>
 
-          <p>COCOA CASH DOES NOT HOLD ECASH, DOES NOT EXECUTE AND CANNOT MONITOR TRANSACTIONS, AND DOES NOT OPERATE OR VERIFY ANY MINTS.</p>
+          <p>COCOA CASH DOES NOT HOLD, SEND, OR RECEIVE ECASH FOR YOU, CANNOT SEE OR MONITOR YOUR TRANSACTIONS, AND DOES NOT OPERATE OR VERIFY ANY MINTS.</p>
 
           <p>These Terms of Service (these “Terms”) constitute the entire agreement and understanding between you (“you” or “your”) and Cocoa Cash (“Cocoa Cash,” “we,” “us,” or “our”) regarding your use of the Cocoa Cash website and any related applications, software, code, or services (collectively, the “Site” or “Services”). By accessing or using the Site or Services, you acknowledge that you have read, understand, and agree to be bound by these Terms. If you do not agree, do not access or use the Site or Services.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">1. Nature of the Services</h2>
-          <p>1.1 Non-Custodial Web Application: Cocoa Cash provides a non-custodial web application (“wallet”) that is executed entirely on your device. Our Site makes available client-side code that implements the open-source Cashu protocol. We do not run a server that holds your ecash or executes transactions on your behalf. We do not currently implement Nostr Wallet Connect (NWC) or LNURL.</p>
-          <p>1.2 No Control Over Mints: Cocoa Cash does not issue ecash and does not operate or control any Mint. The choice of any Mint and any transaction or relationship you establish with that Mint is solely between you and that Mint. Cocoa Cash has no involvement, responsibility, or liability in any such interaction.</p>
-          <p>1.3 No Funds Access: At no time does Cocoa Cash have custody, possession, or control of your ecash. Transactions occur solely by your actions and through your chosen Mint. We do not monitor, verify, or facilitate transfers between you and any Mint or other parties.</p>
-          <p>1.4 Web Server Only: Cocoa Cash does not operate any servers except for the web server that delivers the application to your device. The application is executed entirely on your device. Once the code is served, all logic executes locally and Cocoa Cash has no control over the application.</p>
-          <p>1.5 Open Source Code: The application code is open source, meaning it can be self-hosted and run by third parties using different domains. Cocoa Cash has no control over, and does not endorse or assume responsibility for, any instances of the code running outside of the Cocoa Cash service. Your use of any such third-party instances is at your own risk.</p>
-          <p>1.6 Code Disclaimer: The open-source code is provided without any guarantee of security, error-free operation, or technical support. Users must independently verify the authenticity, security, and integrity of the open-source code prior to use.</p>
+          <p>1.1 Software That Runs on Your Device: The Site delivers client-side software (the “wallet”) that implements the open-source Cashu protocol to your browser, where it runs on your device. The wallet stores your recovery phrase, ecash, and history in your browser’s storage on your device, and sends the requests you start (such as mint, melt, swap, and token-check requests) directly from your device to the Mint you choose. We do not currently implement Nostr Wallet Connect (NWC) or LNURL.</p>
+          <p>1.2 No Custody, No Transmission: Cocoa Cash does not receive, hold, transmit, exchange, issue, or redeem ecash, bitcoin, or any other value, for you or for anyone else. We do not operate any Mint, Lightning node, or server that processes your wallet activity. We have no access to your recovery phrase or ecash and cannot move, freeze, reverse, or recover them. We charge no fees.</p>
+          <p>1.3 Code We Publish: Apart from the static web host (Vercel) that delivers the code to your browser, we run no servers. We decide which version of the code is published at https://cocoa.cash, and your browser runs the version deployed when you load the Site. The source code is public, so you or anyone else can review it or run it independently.</p>
+          <p>1.4 Not a Financial Institution: Cocoa Cash is not a bank, money transmitter, payment service provider, e-money issuer, crypto-asset or virtual asset service provider, exchange, custodian, or financial adviser, holds no license or registration as any of these, and does not offer any service that requires one.</p>
+          <p>1.5 Mints: Cocoa Cash does not issue ecash and does not operate, select, recommend, endorse, verify, or monitor any Mint, and keeps no list of Mints. A Mint holds the bitcoin that backs the ecash it issues; your ecash is only a claim on that Mint. The choice of any Mint, and any transaction or relationship you have with it, is solely between you and that Mint. Cocoa Cash has no involvement, responsibility, or liability in any such interaction.</p>
+          <p>1.6 Other Copies: The code is open source and can be self-hosted and run by third parties on other domains. We operate only the Site at https://cocoa.cash. We have no control over, do not endorse, and are not responsible for any other copy, and no one else may present a copy as official. Your use of any other copy is at your own risk.</p>
+          <p>1.7 Code Disclaimer: The code is public so that anyone can review it, but it is provided without any guarantee of security, error-free operation, or technical support. You decide whether to trust and use it.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">2. User Responsibilities &amp; Disclaimers</h2>
           <p>2.1 User’s Sole Responsibility: You understand and agree that you use the Site and Services at your own risk and for your own account. You alone are fully responsible for selecting Mints, conducting transactions, and safeguarding your ecash and secret values. The 12-word phrase restores sats you receive after the November 2026 update. Sats you already held still need a token backup from the Seed vault. Clearing site data deletes the wallet. Cocoa Cash cannot recover a lost 12-word phrase, reverse a send, or restore sats if you clear site data or lose your device. Browser bugs, malicious extensions, device compromise, and clearing site data are your risk. Cocoa Cash is not a party to and disclaims any responsibility for any agreements, terms, or disputes between you and any Mint.</p>
@@ -34,10 +36,10 @@ export default function Terms() {
 
           <h2 className="text-xl text-[#4ff4c6]">4. Compliance with Laws</h2>
           <p>4.1 Legal Compliance: Your use of the Site and any Services is void where prohibited by law. You must determine whether your use of ecash and related activities are lawful. You are solely responsible for compliance with all applicable laws, taxes, and regulations.</p>
-          <p>4.2 Not Financial Services: The Services are not intended to constitute regulated financial, banking, e-money, or payment services. You are solely responsible for determining whether your use of ecash or related activities requires any form of license, registration, or compliance with financial regulations in your jurisdiction.</p>
+          <p>4.2 Your Own Compliance: Cocoa Cash does not provide regulated financial, banking, e-money, or payment services (see Section 1.4). You are solely responsible for determining whether your use of ecash or related activities requires any form of license, registration, or compliance with financial regulations in your jurisdiction.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">5. License to Use the Site</h2>
-          <p>Subject to your compliance with these Terms, we grant you a limited, personal, non-exclusive, non-transferable, revocable license to use the Site. We may suspend or terminate your access at our sole discretion.</p>
+          <p>Subject to your compliance with these Terms, we grant you a limited, personal, non-exclusive, non-transferable, revocable license to use the Site. We may change, restrict, suspend, or discontinue the Site, in whole or in part, at any time. We cannot suspend, freeze, access, or close your wallet or your ecash, and none of these actions deletes data already in your browser.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">6. Risks and Limitation of Liability</h2>
           <p>6.1 No Liability for Interactions with Mints: Cocoa Cash is not liable for any transactions, disputes, or issues arising from your dealings with Mints.</p>
@@ -57,12 +59,12 @@ export default function Terms() {
           <p>8.4 EU Consumer Rights: If you are residing in the EU, any mandatory statutory rights regarding dispute resolution procedures remain unaffected by this clause. Nothing in this Section 8 shall limit or affect any mandatory rights you may have under EU consumer protection or other applicable statutory laws.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">9. Prohibited Uses</h2>
-          <p>You may not use the Site or Services for unlawful activities, to violate applicable laws, or to engage in market manipulation. We may suspend or terminate access for prohibited uses. You agree not to use the Site or Services to engage in any activity that violates applicable anti-money laundering (AML), counter-terrorism financing (CTF), or other financial crime regulations. Any use of the Site or Services for unlawful or fraudulent purposes is strictly prohibited.</p>
+          <p>You may not use the Site or Services for unlawful activities, to violate applicable laws, or to engage in market manipulation. We may restrict access to the Site in response to prohibited uses. You agree not to use the Site or Services to engage in any activity that violates applicable anti-money laundering (AML), counter-terrorism financing (CTF), or other financial crime regulations. Any use of the Site or Services for unlawful or fraudulent purposes is strictly prohibited.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">10. Privacy and Data Protection</h2>
-          <p>10.1 Data: Cocoa Cash does not create accounts and does not store your seed, proofs, or ecash. Those stay in your browser. The host that delivers the Site can see technical request data such as IP address and user agent in ordinary server logs. If Vercel Analytics is enabled, it receives anonymous usage data and not your seed or proofs. Users remain responsible for their device’s security and for verifying the code they run.</p>
-          <p>10.2 Security: Because the code executes entirely on your device and no personal data is collected, Cocoa Cash does not perform any data processing activities that would fall under the GDPR or similar data protection laws.</p>
-          <p>10.3 Local Data: Any data or information stored locally on your device, including browser storage, cookies, or application state, is controlled by you and not transmitted to or accessible by Cocoa Cash.</p>
+          <p>10.1 Your Wallet Stays on Your Device: Cocoa Cash does not create accounts. Your recovery phrase, ecash, and wallet history stay in your browser on your device and are never sent to us.</p>
+          <p>10.2 Limited Request Data: Our hosting provider (Vercel) processes technical request data, such as IP address and browser details, to deliver and protect the Site. We do not use analytics, tracking cookies, or advertising tools.</p>
+          <p>10.3 Privacy Policy: Our <Link href="/privacy" className="text-[#4ff4c6] underline">Privacy Policy</Link>, which forms part of these Terms, explains this in more detail. You remain responsible for the security of your device and browser, and for deciding whether to trust the code you run.</p>
 
           <h2 className="text-xl text-[#4ff4c6]">11. Your Representations and Warranties</h2>
           <p>You represent and warrant you have the right and authority to enter into these Terms and that your use of the Site will be lawful.</p>
