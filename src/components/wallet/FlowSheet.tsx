@@ -20,7 +20,7 @@ type Stage =
   | { k: "invoice"; invoice: string }
   | { k: "confirm-melt"; quoteId: string; amount: number; feeReserve: number }
   | { k: "confirm-claim"; token: string; mint: string; amount: number; trusted: boolean }
-  | { k: "token"; token: string; amount: number }
+  | { k: "token"; token: string; amount: number; spent?: number }
   | { k: "done"; title: string; lines: string[] }
   | { k: "pending"; title: string; detail: string }
   | { k: "error"; title: string; detail: string };
@@ -80,9 +80,10 @@ export default function FlowSheet({
       const lines = [`Paid ${d.amount} sat`, `Fee reserve ${d.feeReserve ?? 0} sat`];
       if (d.changeReceived) lines.push(`Change returned ${d.changeReceived} sat`);
       if (d.details) lines.push(d.details); // e.g. the mint could not return the change
+      if (d.spent) lines.push(`${d.spent} sat were already spent elsewhere and are removed from your balance`);
       setStage({ k: "done", title: "Invoice paid", lines });
     } else if (type === "send" && d.token) {
-      setStage({ k: "token", token: d.token, amount: d.amount || 0 });
+      setStage({ k: "token", token: d.token, amount: d.amount || 0, spent: d.spent });
     } else if (type === "claim" && d.type === "swap-claim") {
       const lines = [`+${d.amount} sat`];
       if (d.spent) lines.push(`${d.spent} sat in this token were already spent`);
@@ -253,6 +254,11 @@ export default function FlowSheet({
           <p className="readout max-h-24 overflow-y-auto text-left">{stage.token}</p>
           <CopyButton text={stage.token} label="Copy token" primary />
           <p className="text-xs text-[#e8fff7]/45">A copy is kept in History until you no longer need it.</p>
+          {!!stage.spent && (
+            <p className="text-xs text-[#e8fff7]/45">
+              {stage.spent.toLocaleString("en-US")} sat were already spent elsewhere and are removed from your balance.
+            </p>
+          )}
         </div>
       )}
 
