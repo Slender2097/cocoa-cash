@@ -31,6 +31,7 @@ import {
   importLegacyPendingMints,
   pruneJournal,
   CHANGE_LOST,
+  NotEnoughUnspentError,
 } from "@/lib/cashu/journal";
 import type { MintOp, MeltOp } from "@/lib/cashu/journal";
 
@@ -50,7 +51,8 @@ export type DataOutput = {
   keysId?: string;
   receivedProofs?: number;
   receivedCount?: number;
-  /** Sats in a claimed token that the mint already reported spent (skipped). */
+  /** Claim: sats in the token the mint already reported spent (skipped). Send/melt: sats the
+   *  pre-send check found already spent elsewhere and removed from the balance. */
   spent?: number;
   preimage?: string;
   feeReserve?: number;
@@ -361,7 +363,11 @@ export default function useCashu(): UseCashu {
       const op = await startMelt(mint, invoice, quote); // NUT-05 + NUT-08 change, under the wallet lock
       meltQuotes.current.delete(quoteId);
       if (op.state === "DONE") {
-        setDataOutput({ ...meltPaid(op), estimatedNewBalance: balance - op.amount - op.feeReserve + (op.change || 0) });
+        setDataOutput({
+          ...meltPaid(op),
+          spent: op.prunedSat || undefined,
+          estimatedNewBalance: balance - op.prunedSat - op.amount - op.feeReserve + (op.change || 0),
+        });
       } else if (op.state === "FAILED") {
         setDataOutput({ error: "Could not pay", details: meltFailedText(op) });
       } else {
@@ -374,6 +380,9 @@ export default function useCashu(): UseCashu {
       if (op?.kind === "melt" && (op.state === "PREPARED" || op.state === "PENDING")) {
         pendingMelts.current.add(op.id); // journaled before the throw: its sats are held, not lost
         setDataOutput(meltPending(op));
+      } else if (err instanceof NotEnoughUnspentError) {
+        // The pre-send check removed proofs the mint reported spent elsewhere, and the rest is not enough.
+        setDataOutput({ error: "Not enough sats", details: err.message });
       } else {
         // Before the journal (insufficient balance, expired quote, mint unreachable): say why.
         setDataOutput({ error: "Could not pay", details: errText(err) });
@@ -410,10 +419,12 @@ export default function useCashu(): UseCashu {
         type: "swap-send",
         amount,
         token: op.token,
+        spent: op.prunedSat || undefined,
         message: "Copy this token and send it to the receiver. It is also saved in History.",
       });
     } catch (err) {
-      setDataOutput({ error: "Could not create the token", details: errText(err) }); // before the journal: nothing is held
+      if (err instanceof NotEnoughUnspentError) setDataOutput({ error: "Not enough sats", details: err.message });
+      else setDataOutput({ error: "Could not create the token", details: errText(err) }); // before the journal: nothing is held
     } finally {
       setIsProcessing(false);
     }

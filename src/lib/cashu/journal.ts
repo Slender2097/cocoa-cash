@@ -94,6 +94,8 @@ export type ReceiveOp = Base & {
   collided?: boolean; // the mint said 10002: its outputs are another browser's, never restore them
 };
 export type Op = MintOp | MeltOp | SendOp | ReceiveOp;
+/** What startSend / startMelt return: the record, plus (not stored) the sat the pre-send check dropped as SPENT. */
+export type Started<T extends Op> = T & { prunedSat: number };
 
 const JOURNAL = "cocoa.journal";
 // Fields that may be set once and never replaced (blinding data, inputs...).
@@ -197,6 +199,76 @@ const partlySpentText = (c: InputStates) =>
   c.unspent.length
     ? `${sumProofs(c.spent).toLocaleString("en-US")} sat were already spent elsewhere. ${sumProofs(c.unspent).toLocaleString("en-US")} sat are back in your balance.`
     : `${sumProofs(c.spent).toLocaleString("en-US")} sat were already spent elsewhere, so there is nothing to return.`;
+
+// ---------------------------------------------------------------------------
+// Pre-send NUT-07 check
+//
+// A send or melt first checks the proofs it is about to use. SPENT ones
+// (spent elsewhere, for example from a balance backup opened in another
+// wallet) are dropped from the balance at once, and the selection is made
+// again from what is left. PENDING ones are left in the balance but skipped
+// for this operation. Without this, the mint rejects the whole swap and the
+// recovery above returns the rest, one failed try per stale selection.
+// NUT-07 is still only a filter: the swap or melt decides, and the recovery
+// above stays the safety net if a proof changes state after this check.
+// ---------------------------------------------------------------------------
+
+/** A send or melt that cannot go ahead with the proofs the mint says are still spendable. */
+export class NotEnoughUnspentError extends Error {
+  constructor(message: string, readonly spentSat: number, readonly pendingSat: number) {
+    super(message);
+    this.name = "NotEnoughUnspentError";
+  }
+}
+
+// Each round re-selects after dropping what the mint reported. Past this many
+// rounds the last selection goes ahead unchecked (the recovery handles it).
+const PRESEND_ROUNDS = 5;
+
+/**
+ * Select proofs worth `target` (fees included) at `mint`, check them with
+ * NUT-07 and drop the SPENT ones from the balance before anything is built.
+ * Call under the wallet lock. If the mint cannot answer, the selection goes
+ * ahead unchecked, as before. Throws NotEnoughUnspentError when the spendable
+ * proofs left are not enough, or the plain `short` message when nothing was
+ * dropped or skipped.
+ */
+async function selectUnspent(
+  wallet: Wallet,
+  mint: string,
+  target: number,
+  short: (have: number) => string
+): Promise<{ send: ProofLike[]; spentSat: number }> {
+  const skip = new Set<string>(); // PENDING at the mint: not usable for this op
+  let spentSat = 0;
+  let pendingSat = 0;
+  for (let round = 0; ; round++) {
+    const spendable = (readProofs()[walletMintKey(mint)] || []).filter((p) => !skip.has(p.secret));
+    const { send } = wallet.selectProofsToSend(spendable.map(toProofLike), target, true);
+    if (sumProofs(send) < target) {
+      if (!spentSat && !pendingSat) throw new Error(short(sumProofs(spendable)));
+      const parts = [
+        spentSat ? `${spentSat.toLocaleString("en-US")} sat were already spent elsewhere and are now removed from your balance` : "",
+        pendingSat ? `${pendingSat.toLocaleString("en-US")} sat are still pending at the mint` : "",
+      ].filter(Boolean);
+      throw new NotEnoughUnspentError(
+        `Not enough unspent sats: ${parts.join(", and ")}. You can spend ${sumProofs(spendable).toLocaleString("en-US")} sat right now.`,
+        spentSat,
+        pendingSat
+      );
+    }
+    if (round >= PRESEND_ROUNDS) return { send, spentSat };
+    const c = await classifyInputs(wallet, stored(send));
+    if (!c) return { send, spentSat }; // mint did not answer: go ahead, the recovery is the safety net
+    if (!c.spent.length && !c.pending.length) return { send, spentSat };
+    if (c.spent.length) {
+      removeProofs(mint, c.spent); // the mint will never accept these again
+      spentSat += sumProofs(c.spent);
+    }
+    for (const p of c.pending) skip.add(p.secret);
+    pendingSat += sumProofs(c.pending);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Counter collisions (NUT-13)
@@ -442,22 +514,24 @@ export async function quoteMelt(mint: string, invoice: string): Promise<MeltQuot
 }
 
 /** NUT-05 step 2: pay a quote from quoteMelt() that the user confirmed. */
-async function startMeltUnlocked(mint: string, invoice: string, quote: MeltQuoteBolt11Response): Promise<MeltOp> {
+async function startMeltUnlocked(mint: string, invoice: string, quote: MeltQuoteBolt11Response): Promise<Started<MeltOp>> {
   // A quote is paid at most once from this wallet: resume an existing record instead of reserving again.
   const existing = getOp(quote.quote);
-  if (existing?.kind === "melt") return advanceMeltUnlocked(quote.quote);
+  if (existing?.kind === "melt") return { ...(await advanceMeltUnlocked(quote.quote)), prunedSat: 0 };
   if (existing) throw new Error("This quote id is already used by another operation in this wallet.");
   if (quote.expiry && Date.now() > quote.expiry * 1000) {
     throw new Error("This quote expired. Paste the invoice again to get a fresh one.");
   }
   const wallet = await getWallet(mint);
-  const spendable = readProofs()[walletMintKey(mint)] || []; // read under the lock, after any wait
   const amount = Amount.from(quote.amount).toNumber();
   const feeReserve = Amount.from(quote.fee_reserve).toNumber();
-  const { send } = wallet.selectProofsToSend(spendable.map(toProofLike), amount + feeReserve, true);
-  if (sumProofs(send) < amount + feeReserve) {
-    throw new Error(`Insufficient balance: need ${amount + feeReserve} sat (incl. fee reserve), have ${sumProofs(spendable)}`);
-  }
+  // Read under the lock, after any wait. Proofs the mint reports SPENT are dropped first (NUT-07).
+  const { send, spentSat } = await selectUnspent(
+    wallet,
+    mint,
+    amount + feeReserve,
+    (have) => `Insufficient balance: need ${amount + feeReserve} sat (incl. fee reserve), have ${have}`
+  );
   await syncCounterOnFirstUse(wallet, mint);
   const preview = await wallet.prepareMelt("bolt11", quote, send);
   const op = putOp<MeltOp>(quote.quote, {
@@ -473,7 +547,7 @@ async function startMeltUnlocked(mint: string, invoice: string, quote: MeltQuote
     createdAt: Date.now(),
   });
   removeProofs(op.mint, op.inputs); // reserved inside the record until resolved
-  return advanceMeltUnlocked(op.id);
+  return { ...(await advanceMeltUnlocked(op.id)), prunedSat: spentSat };
 }
 
 // A paid melt whose change could not be fetched this many rounds (about a
@@ -579,11 +653,10 @@ async function advanceMeltUnlocked(id: string): Promise<MeltOp> {
 // Send = create a token (NUT-03 swap), token persisted in the journal
 // ---------------------------------------------------------------------------
 
-async function startSendUnlocked(mint: string, amount: number): Promise<SendOp> {
+async function startSendUnlocked(mint: string, amount: number): Promise<Started<SendOp>> {
   const wallet = await getWallet(mint);
-  const spendable = readProofs()[walletMintKey(mint)] || []; // read under the lock, after any wait
-  const { send } = wallet.selectProofsToSend(spendable.map(toProofLike), amount, true);
-  if (sumProofs(send) < amount) throw new Error("Insufficient balance");
+  // Read under the lock, after any wait. Proofs the mint reports SPENT are dropped first (NUT-07).
+  const { send, spentSat } = await selectUnspent(wallet, mint, amount, () => "Insufficient balance");
   await syncCounterOnFirstUse(wallet, mint);
   const preview = await wallet.prepareSwapToSend(amount, send);
   const op = putOp<SendOp>(newId("send"), {
@@ -599,7 +672,7 @@ async function startSendUnlocked(mint: string, amount: number): Promise<SendOp> 
     createdAt: Date.now(),
   });
   removeProofs(op.mint, op.inputs);
-  return advanceSendUnlocked(op.id);
+  return { ...(await advanceSendUnlocked(op.id)), prunedSat: spentSat };
 }
 
 async function advanceSendUnlocked(id: string): Promise<SendOp> {
